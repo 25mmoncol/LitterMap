@@ -264,7 +264,7 @@ hotspot grouping, and exposes typed JSON endpoints consumed by the frontend.
 
 ### Sub-Task 5 — Dashboard UI
 
-**Status:** `[ ] pending`
+**Status:** `[x] done`
 
 **Intent:**
 Build the main dashboard page that assembles the map, route list, stats panel, and priority ranking

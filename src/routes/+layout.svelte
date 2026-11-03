@@ -1,5 +1,34 @@
 <script lang="ts">
-	import '../app.css';
+  import '../app.css';
+  import { DEFAULT_CITY } from '$lib/config/city';
 </script>
 
-<slot />
+<!-- App Shell -->
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <!-- Navigation bar -->
+  <header class="bg-gray-900 text-white shadow-md flex-shrink-0">
+    <div class="max-w-screen-2xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Map pin icon (inline SVG, no external deps) -->
+        <svg class="w-7 h-7 text-green-400 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        <div>
+          <span class="text-xl font-bold tracking-tight">LitterMap</span>
+          <span class="ml-2 text-sm text-gray-400">{DEFAULT_CITY.name}</span>
+        </div>
+      </div>
+      <span class="text-xs text-gray-400 hidden sm:block">IBM AI Builders Challenge 2026</span>
+    </div>
+  </header>
+
+  <!-- Simulated-data banner -->
+  <div class="bg-amber-400 text-amber-900 text-center text-sm font-semibold py-1.5 px-4 flex-shrink-0" role="alert">
+    ⚠ SIMULATED DATA — All litter detections and survey activity are entirely fictional and do not represent verified municipal data.
+  </div>
+
+  <!-- Page content -->
+  <main class="flex-1 flex flex-col">
+    <slot />
+  </main>
+</div>
