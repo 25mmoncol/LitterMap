@@ -53,26 +53,61 @@ function cellKey(lat: number, lng: number, cellDegLat: number, cellDegLng: numbe
 }
 
 /**
- * Returns the total km of route segments whose BOTH endpoints fall in the
- * given cell key.  A segment is counted if either endpoint maps to the cell,
- * which approximates "the route passes through this zone".
+ * Clip one route segment against a rectangular grid cell using Liang–Barsky.
+ * This counts only the distance actually travelled inside the cell, including
+ * segments which CROSS it without a waypoint inside. Coordinates are treated
+ * as locally planar for clipping, then measured using Haversine distance.
  */
+function segmentKmInsideCell(
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number },
+  minLat: number, maxLat: number, minLng: number, maxLng: number
+): number {
+  const dx = b.lng - a.lng;
+  const dy = b.lat - a.lat;
+  const p = [-dx, dx, -dy, dy];
+  const q = [a.lng - minLng, maxLng - a.lng, a.lat - minLat, maxLat - a.lat];
+  let enter = 0;
+  let exit = 1;
+
+  for (let i = 0; i < 4; i++) {
+    if (Math.abs(p[i]) < 1e-14) {
+      if (q[i] < 0) return 0; // Parallel, outside the rectangle
+      continue;
+    }
+    const t = q[i] / p[i];
+    if (p[i] < 0) enter = Math.max(enter, t);
+    else exit = Math.min(exit, t);
+    if (enter >= exit) return 0; // No nonzero distance inside
+  }
+
+  const entryLat = a.lat + enter * dy;
+  const entryLng = a.lng + enter * dx;
+  const exitLat = a.lat + exit * dy;
+  const exitLng = a.lng + exit * dx;
+  return haversineKm(entryLat, entryLng, exitLat, exitLng);
+}
+
+/** Total length of all survey-route segments *inside* this grid cell. */
 function surveyedKmForCell(
   routes: SurveyRoute[],
   targetKey: string,
   cellDegLat: number,
   cellDegLng: number
 ): number {
+  const [row, col] = targetKey.split('_').map(Number);
+  const minLat = row * cellDegLat;
+  const maxLat = minLat + cellDegLat;
+  const minLng = col * cellDegLng;
+  const maxLng = minLng + cellDegLng;
+
   let total = 0;
   for (const route of routes) {
     for (let i = 1; i < route.waypoints.length; i++) {
-      const a = route.waypoints[i - 1];
-      const b = route.waypoints[i];
-      const keyA = cellKey(a.lat, a.lng, cellDegLat, cellDegLng);
-      const keyB = cellKey(b.lat, b.lng, cellDegLat, cellDegLng);
-      if (keyA === targetKey || keyB === targetKey) {
-        total += haversineKm(a.lat, a.lng, b.lat, b.lng);
-      }
+      total += segmentKmInsideCell(
+        route.waypoints[i - 1], route.waypoints[i],
+        minLat, maxLat, minLng, maxLng
+      );
     }
   }
   return total;
@@ -115,7 +150,7 @@ export function rankZones(
     const surveyedKm = surveyedKmForCell(routes, key, cellDegLat, cellDegLng);
 
     // Exclude zones with no surveyed route — treat as unknown
-    if (surveyedKm === 0) continue;
+    if (surveyedKm <= 1e-9) continue;
 
     scored.push({
       hotspot,
