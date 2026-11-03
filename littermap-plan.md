@@ -214,7 +214,7 @@ milestone 1.
 
 ### Sub-Task 4 — Server-Side Data Loading and API Routes
 
-**Status:** `[ ] pending`
+**Status:** `[x] done`
 
 **Intent:**
 Build the SvelteKit server layer that reads the seed file at startup, runs deduplication and
