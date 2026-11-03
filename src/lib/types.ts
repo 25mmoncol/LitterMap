@@ -29,6 +29,12 @@ export interface Observation {
   itemType: 'bottle' | 'can' | 'mixed';
   /** Computer-vision model confidence score, 0–1 */
   confidence: number;
+  /**
+   * Optional ID from an object tracker. Must uniquely identify one object
+   * across all recordings associated with this route. Only observations with
+   * the same routeId and trackId may be deduplicated.
+   */
+  trackId?: string;
   /** Literal true — Milestone 1 data is always simulated */
   simulated: true;
 }

@@ -143,6 +143,17 @@
     }
   }
 
+  /** Fit the map to actual surveyed waypoints rather than the wider region. */
+  function fitSurveyBounds() {
+    if (!map || !leaflet) return;
+    const points = routes.flatMap((route) => route.waypoints.map((p) => [p.lat, p.lng]));
+    if (points.length > 0) {
+      map.fitBounds(leaflet.latLngBounds(points), { padding: [32, 32], maxZoom: 14 });
+    } else {
+      map.setView([DEFAULT_CITY.defaultLat, DEFAULT_CITY.defaultLng], DEFAULT_CITY.defaultZoom);
+    }
+  }
+
   // ---- Reactive: highlight selected route --------------------------------- //
 
   $: if (map && leaflet) {
@@ -159,10 +170,8 @@
         map.fitBounds(poly.getBounds(), { padding: [40, 40] });
       }
     }
-    // Reset to default view if nothing selected
-    if (selectedRouteId === null) {
-      map.setView([DEFAULT_CITY.defaultLat, DEFAULT_CITY.defaultLng], DEFAULT_CITY.defaultZoom);
-    }
+    // Return to the surveyed corridors rather than the whole metro area.
+    if (selectedRouteId === null) fitSurveyBounds();
   }
 
   // ---- Lifecycle ---------------------------------------------------------- //
@@ -198,6 +207,7 @@
     buildRouteLayers(L);
     buildHotspotLayers(L);
     buildObservationLayers(L);
+    fitSurveyBounds();
   });
 
   onDestroy(() => {
