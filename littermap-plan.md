@@ -177,7 +177,7 @@ module so the default city (Cincinnati) is a named constant rather than scattere
 
 ### Sub-Task 3 — Seed Data File
 
-**Status:** `[ ] pending`
+**Status:** `[x] done`
 
 **Intent:**
 Create `src/lib/data/seed/cincinnati.json` containing realistic but entirely simulated litter
