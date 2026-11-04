@@ -9,4 +9,5 @@ test('mission planner shows configurable simulated itinerary', async ({ page }) 
   await expect(page.getByText('Demonstration only')).toBeVisible();
   await expect(page.locator('.leaflet-container')).toBeVisible();
   await expect(page.getByText('straight-line', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Calculate street-aware walking route' })).toBeVisible();
 });
