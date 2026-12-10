@@ -9,3 +9,6 @@ dist/
 # Playwright
 test-results/
 playwright-report/
+
+# Local Pi demo report cache (never commit captured device data)
+.littermap-state/
