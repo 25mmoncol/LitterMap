@@ -19,13 +19,14 @@
       <nav aria-label="Main navigation" class="flex items-center gap-4 text-sm">
         <a href="/" class="text-gray-200 hover:text-white hover:underline">Dashboard</a>
         <a href="/missions" class="text-green-300 font-semibold hover:text-white hover:underline">Mission Planner</a>
+        <a href="/pi-demo" class="text-gray-200 hover:text-white hover:underline">Pi AI Demo</a>
       </nav>
       <span class="text-xs text-gray-400 hidden xl:block">IBM AI Builders Challenge 2026</span>
     </div>
   </header>
 
   <div class="bg-amber-400 text-amber-900 text-center text-sm font-semibold py-1.5 px-4 flex-shrink-0" role="alert">
-    ⚠ SIMULATED DATA — All litter detections and survey activity are entirely fictional and do not represent verified municipal data.
+    ⚠ CINCINNATI MAP DATA SIMULATED — All mapped observations and survey routes are fictional. The separate Pi AI demo shows a real indoor camera test with no GPS observations.
   </div>
 
   <main class="flex-1 flex flex-col">
