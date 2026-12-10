@@ -1,3 +1,29 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import type { PiReport } from '$lib/logic/piDetection';
+
+  let deviceReport: PiReport | null = null;
+  let bridgeError = false;
+
+  async function refreshDeviceReport(): Promise<void> {
+    try {
+      const response = await fetch('/api/pi-detections', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Demo endpoint unavailable');
+      const data = (await response.json()) as { report: PiReport | null };
+      deviceReport = data.report;
+      bridgeError = false;
+    } catch {
+      bridgeError = true;
+    }
+  }
+
+  onMount(() => {
+    void refreshDeviceReport();
+    const interval = setInterval(() => void refreshDeviceReport(), 4000);
+    return () => clearInterval(interval);
+  });
+</script>
+
 <svelte:head>
   <title>Raspberry Pi AI Camera Demo | LitterMap</title>
   <meta name="description" content="An honest proof of concept demonstrating Raspberry Pi camera capture and local YOLOv4-Tiny object detection, with known limitations." />
@@ -11,14 +37,80 @@
       <span class="text-xs font-semibold uppercase tracking-wide bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Real hardware test</span>
     </div>
     <p class="text-gray-600 max-w-3xl">
-      A Raspberry Pi 5 with a Camera Module 3 captured a real indoor photograph.
-      YOLOv4-Tiny ran on the Pi's CPU through OpenCV, returned an object label and
-      confidence score, and produced an annotated image.
+      A Raspberry Pi 5 with a Camera Module 3 performs real on-device YOLOv4-Tiny inference.
+      New prediction metadata can travel to this local dashboard over Tailscale; below are
+      saved photographs from an earlier indoor test.
     </p>
   </header>
 
+  <section class="bg-white rounded-xl border border-indigo-200 shadow-sm p-5 space-y-4" aria-label="Latest Pi report">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Latest Raspberry Pi detection report</h2>
+        <p class="text-sm text-gray-600">
+          This panel checks the local demo server for incoming AI metadata every four seconds.
+          It does not receive photographs or GPS coordinates.
+        </p>
+      </div>
+      <span class="rounded-full bg-indigo-100 text-indigo-900 text-xs font-semibold px-3 py-1">Local demo feed</span>
+    </div>
+    {#if bridgeError}
+      <p role="status" class="rounded-lg bg-rose-50 border border-rose-200 text-rose-800 p-4 text-sm">
+        The local detection-report endpoint is unavailable. The saved camera demonstration below is still viewable.
+      </p>
+    {:else if deviceReport}
+      <div class="grid gap-3 md:grid-cols-3">
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs text-gray-500">Most recent report received</p>
+          <p class="font-semibold text-gray-900">{new Date(deviceReport.receivedAt).toLocaleString()}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs text-gray-500">Image provenance</p>
+          <p class="font-semibold text-gray-900">
+            {deviceReport.source === 'pi-camera' ? 'Raspberry Pi camera capture' : 'Existing file / test image'}
+          </p>
+        </div>
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs text-gray-500">AI predictions reported</p>
+          <p class="text-xl font-bold text-gray-900">{deviceReport.detections.length}</p>
+        </div>
+      </div>
+      <p class="text-sm text-gray-700">
+        <strong>Model:</strong> {deviceReport.model} ·
+        <strong> Image:</strong> {deviceReport.imageWidth} × {deviceReport.imageHeight} pixels
+      </p>
+      {#if deviceReport.detections.length === 0}
+        <p class="text-sm bg-slate-50 rounded-lg p-4">No objects were detected above the configured confidence threshold in this image.</p>
+      {:else}
+        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {#each deviceReport.detections as detection, index (index)}
+            <li class="border rounded-lg border-gray-200 p-3 text-sm">
+              <span class="font-semibold text-gray-900">{detection.label}</span>
+              <span class="text-gray-500 ml-2">{(detection.confidence * 100).toFixed(1)}% confidence</span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      <p class="text-xs text-amber-900 rounded-md bg-amber-50 border border-amber-200 p-3">
+        Raw model predictions, not verified litter. A detected bottle or cup may be in use,
+        discarded, or incorrectly classified. No geographic observations or cleanup hotspots
+        are generated from this indoor test.
+      </p>
+    {:else}
+      <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-600">
+        No Raspberry Pi reports have been saved by this local server yet.
+        Capture and send a photo from the Pi to populate this panel.
+        The verified static demonstration is available below.
+      </div>
+    {/if}
+    <p class="text-xs text-gray-500">
+      Prototype connection only: the latest report is saved in an ignored local folder on the
+      Dell and can survive restarting the development server. This is not a deployed municipal monitoring service.
+    </p>
+  </section>
+
   <section class="rounded-xl border border-amber-300 bg-amber-50 p-5" aria-label="Important result limitations">
-    <h2 class="text-base font-bold text-amber-950">What this test proves, and what it doesn't</h2>
+    <h2 class="text-base font-bold text-amber-950">Earlier camera test: what it proves, and what it doesn't</h2>
     <p class="mt-2 text-sm text-amber-950">
       The model predicted <strong>“cup” at 31.1% confidence</strong> for an object
       that was actually a plastic bottle. Its bounding box covered part of the bottle,
@@ -105,7 +197,7 @@
       <ul class="list-disc pl-5 text-sm text-gray-700 mt-3 space-y-2">
         <li>Reliable classification of bottles, cans and discarded litter.</li>
         <li>GPS location capture and validated municipal-vehicle deployment.</li>
-        <li>Live device-to-dashboard data ingestion.</li>
+        <li>Production-grade device-to-geolocated dashboard ingestion.</li>
         <li>Field testing for false positives, lighting and motion.</li>
       </ul>
     </div>
@@ -114,7 +206,7 @@
   <p class="text-sm text-gray-600 rounded-lg bg-gray-100 p-4">
     <strong>Data integrity:</strong> No coordinates were recorded for this indoor test.
     The Cincinnati map, route observations and cleanup plans elsewhere in LitterMap use
-    explicitly simulated data. This page is a static presentation of actual Pi-captured
-    photos and model results, not a live feed or confirmed geolocated litter observation.
+    explicitly simulated data. This page presents saved Pi camera photographs and can display locally received
+    detection metadata, but it is not a deployed geolocated litter-monitoring feed.
   </p>
 </div>
