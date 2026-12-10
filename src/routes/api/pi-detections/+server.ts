@@ -1,19 +1,35 @@
 /** Local demo-only bridge from Raspberry Pi detector to LitterMap.
  *
- * A configured secret is required for writing. Only validated metadata is held
- * in memory: server restart clears the report, and no GPS or image is ingested.
- * This is NOT the simulated /api/observations geographic data feed.
+ * A configured secret is required for writing. Only validated metadata is
+ * saved in a local ignored file, not raw images or GPS coordinates.
+ * This intentionally does NOT feed the simulated /api/observations dataset.
+ *
+ * This is a local hackathon demo, not a production ingestion service.
  */
 import { env } from '$env/dynamic/private';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parsePiReport, type PiReport } from '$lib/logic/piDetection';
 
-let latest: PiReport | null = null;
-
 const headers = { 'Cache-Control': 'no-store' };
+const reportDir = join(process.cwd(), '.littermap-state');
+const reportFile = join(reportDir, 'latest-pi-report.json');
 
-export const GET: RequestHandler = () => json({ report: latest }, { headers });
+export const GET: RequestHandler = async () => {
+  try {
+    const contents = await readFile(reportFile, 'utf8');
+    const report = JSON.parse(contents) as PiReport;
+    return json({ report }, { headers });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return json({ report: null }, { headers });
+    }
+    console.error('Unable to load local Pi detection report:', error);
+    return json({ error: 'Unable to read local detection report.' }, { status: 500, headers });
+  }
+};
 
 export const POST: RequestHandler = async ({ request }) => {
   const token = env.LITTERMAP_DEVICE_TOKEN;
@@ -38,11 +54,20 @@ export const POST: RequestHandler = async ({ request }) => {
     return json({ error: 'Expected valid JSON.' }, { status: 400, headers });
   }
 
+  let report: PiReport;
   try {
-    latest = { ...parsePiReport(body), receivedAt: new Date().toISOString() };
-    return json({ ok: true, receivedAt: latest.receivedAt, detections: latest.detections.length }, { headers });
+    report = { ...parsePiReport(body), receivedAt: new Date().toISOString() };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid report.';
     return json({ error: message }, { status: 400, headers });
   }
+
+  try {
+    await mkdir(reportDir, { recursive: true });
+    await writeFile(reportFile, JSON.stringify(report), { encoding: 'utf8', mode: 0o600 });
+  } catch (error) {
+    console.error('Unable to save local Pi detection report:', error);
+    return json({ error: 'Unable to save detection report.' }, { status: 500, headers });
+  }
+  return json({ ok: true, receivedAt: report.receivedAt, detections: report.detections.length }, { headers });
 };
