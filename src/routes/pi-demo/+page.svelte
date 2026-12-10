@@ -206,7 +206,7 @@
   <p class="text-sm text-gray-600 rounded-lg bg-gray-100 p-4">
     <strong>Data integrity:</strong> No coordinates were recorded for this indoor test.
     The Cincinnati map, route observations and cleanup plans elsewhere in LitterMap use
-    explicitly simulated data. This page is a static presentation of actual Pi-captured
-    photos and model results, not a live feed or confirmed geolocated litter observation.
+    explicitly simulated data. This page presents saved Pi camera photographs and can display locally received
+    detection metadata, but it is not a deployed geolocated litter-monitoring feed.
   </p>
 </div>
