@@ -6,6 +6,8 @@
 
   export let stops: MissionStop[];
   export let start: Point;
+  /** GeoJSON-derived [latitude, longitude] pedestrian route coordinates. */
+  export let streetGeometry: Array<[number, number]> = [];
 
   let mapEl: HTMLDivElement;
   let map: import('leaflet').Map | undefined;
@@ -23,7 +25,13 @@
     }
     if (stops.length) positions.push([start.lat, start.lng]);
 
-    if (positions.length > 1) {
+    if (streetGeometry.length > 1) {
+      L.polyline(streetGeometry, {
+        color: '#4f46e5',
+        weight: 4,
+        opacity: 0.95
+      }).addTo(missionLayers);
+    } else if (positions.length > 1) {
       L.polyline(positions, {
         color: '#4f46e5',
         weight: 3,
@@ -64,7 +72,7 @@
   }
 
   // Redraw when the user changes crew size or available time.
-  $: if (map && leaflet && missionLayers && stops && start) {
+  $: if (map && leaflet && missionLayers && stops && start && streetGeometry) {
     redraw();
   }
 
@@ -99,4 +107,4 @@
 
 <div bind:this={mapEl} class="h-full w-full rounded-lg"
   role="application"
-  aria-label="Illustrative mission stops and straight-line connections in Cincinnati"></div>
+  aria-label="Cleanup mission stops and optional street-aware walking routes in Cincinnati"></div>
