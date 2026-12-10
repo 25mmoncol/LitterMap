@@ -197,7 +197,7 @@
       <ul class="list-disc pl-5 text-sm text-gray-700 mt-3 space-y-2">
         <li>Reliable classification of bottles, cans and discarded litter.</li>
         <li>GPS location capture and validated municipal-vehicle deployment.</li>
-        <li>Live device-to-dashboard data ingestion.</li>
+        <li>Production-grade device-to-geolocated dashboard ingestion.</li>
         <li>Field testing for false positives, lighting and motion.</li>
       </ul>
     </div>
