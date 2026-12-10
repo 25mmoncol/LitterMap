@@ -1,3 +1,29 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import type { PiReport } from '$lib/logic/piDetection';
+
+  let deviceReport: PiReport | null = null;
+  let bridgeError = false;
+
+  async function refreshDeviceReport(): Promise<void> {
+    try {
+      const response = await fetch('/api/pi-detections', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Demo endpoint unavailable');
+      const data = (await response.json()) as { report: PiReport | null };
+      deviceReport = data.report;
+      bridgeError = false;
+    } catch {
+      bridgeError = true;
+    }
+  }
+
+  onMount(() => {
+    void refreshDeviceReport();
+    const interval = setInterval(() => void refreshDeviceReport(), 4000);
+    return () => clearInterval(interval);
+  });
+</script>
+
 <svelte:head>
   <title>Raspberry Pi AI Camera Demo | LitterMap</title>
   <meta name="description" content="An honest proof of concept demonstrating Raspberry Pi camera capture and local YOLOv4-Tiny object detection, with known limitations." />
@@ -16,6 +42,72 @@
       confidence score, and produced an annotated image.
     </p>
   </header>
+
+  <section class="bg-white rounded-xl border border-indigo-200 shadow-sm p-5 space-y-4" aria-label="Latest Pi report">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Latest Raspberry Pi detection report</h2>
+        <p class="text-sm text-gray-600">
+          This panel checks the local demo server for incoming AI metadata every four seconds.
+          It does not receive photographs or GPS coordinates.
+        </p>
+      </div>
+      <span class="rounded-full bg-indigo-100 text-indigo-900 text-xs font-semibold px-3 py-1">Local demo feed</span>
+    </div>
+    {#if bridgeError}
+      <p role="status" class="rounded-lg bg-rose-50 border border-rose-200 text-rose-800 p-4 text-sm">
+        The local detection-report endpoint is unavailable. The saved camera demonstration below is still viewable.
+      </p>
+    {:else if deviceReport}
+      <div class="grid gap-3 md:grid-cols-3">
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs text-gray-500">Most recent report received</p>
+          <p class="font-semibold text-gray-900">{new Date(deviceReport.receivedAt).toLocaleString()}</p>
+        </div>
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs text-gray-500">Image provenance</p>
+          <p class="font-semibold text-gray-900">
+            {deviceReport.source === 'pi-camera' ? 'Raspberry Pi camera capture' : 'Existing file / test image'}
+          </p>
+        </div>
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <p class="text-xs text-gray-500">AI predictions reported</p>
+          <p class="text-xl font-bold text-gray-900">{deviceReport.detections.length}</p>
+        </div>
+      </div>
+      <p class="text-sm text-gray-700">
+        <strong>Model:</strong> {deviceReport.model} ·
+        <strong> Image:</strong> {deviceReport.imageWidth} × {deviceReport.imageHeight} pixels
+      </p>
+      {#if deviceReport.detections.length === 0}
+        <p class="text-sm bg-slate-50 rounded-lg p-4">No objects were detected above the configured confidence threshold in this image.</p>
+      {:else}
+        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {#each deviceReport.detections as detection, index (index)}
+            <li class="border rounded-lg border-gray-200 p-3 text-sm">
+              <span class="font-semibold text-gray-900">{detection.label}</span>
+              <span class="text-gray-500 ml-2">{(detection.confidence * 100).toFixed(1)}% confidence</span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      <p class="text-xs text-amber-900 rounded-md bg-amber-50 border border-amber-200 p-3">
+        Raw model predictions, not verified litter. A detected bottle or cup may be in use,
+        discarded, or incorrectly classified. No geographic observations or cleanup hotspots
+        are generated from this indoor test.
+      </p>
+    {:else}
+      <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-600">
+        No detection reports received since this local server started.
+        Capture and send a photo from the Pi to populate this panel.
+        The verified static demonstration is available below.
+      </div>
+    {/if}
+    <p class="text-xs text-gray-500">
+      Prototype connection only: reports are kept in server memory and reset when the local
+      development server restarts. This is not a deployed municipal monitoring service.
+    </p>
+  </section>
 
   <section class="rounded-xl border border-amber-300 bg-amber-50 p-5" aria-label="Important result limitations">
     <h2 class="text-base font-bold text-amber-950">What this test proves, and what it doesn't</h2>
