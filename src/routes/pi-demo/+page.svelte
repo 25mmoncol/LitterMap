@@ -98,7 +98,7 @@
       </p>
     {:else}
       <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-600">
-        No detection reports received since this local server started.
+        No Raspberry Pi reports have been saved by this local server yet.
         Capture and send a photo from the Pi to populate this panel.
         The verified static demonstration is available below.
       </div>
