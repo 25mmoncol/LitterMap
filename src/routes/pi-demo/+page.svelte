@@ -37,9 +37,9 @@
       <span class="text-xs font-semibold uppercase tracking-wide bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Real hardware test</span>
     </div>
     <p class="text-gray-600 max-w-3xl">
-      A Raspberry Pi 5 with a Camera Module 3 captured a real indoor photograph.
-      YOLOv4-Tiny ran on the Pi's CPU through OpenCV, returned an object label and
-      confidence score, and produced an annotated image.
+      A Raspberry Pi 5 with a Camera Module 3 performs real on-device YOLOv4-Tiny inference.
+      New prediction metadata can travel to this local dashboard over Tailscale; below are
+      saved photographs from an earlier indoor test.
     </p>
   </header>
 
@@ -104,13 +104,13 @@
       </div>
     {/if}
     <p class="text-xs text-gray-500">
-      Prototype connection only: reports are kept in server memory and reset when the local
-      development server restarts. This is not a deployed municipal monitoring service.
+      Prototype connection only: the latest report is saved in an ignored local folder on the
+      Dell and can survive restarting the development server. This is not a deployed municipal monitoring service.
     </p>
   </section>
 
   <section class="rounded-xl border border-amber-300 bg-amber-50 p-5" aria-label="Important result limitations">
-    <h2 class="text-base font-bold text-amber-950">What this test proves, and what it doesn't</h2>
+    <h2 class="text-base font-bold text-amber-950">Earlier camera test: what it proves, and what it doesn't</h2>
     <p class="mt-2 text-sm text-amber-950">
       The model predicted <strong>“cup” at 31.1% confidence</strong> for an object
       that was actually a plastic bottle. Its bounding box covered part of the bottle,
