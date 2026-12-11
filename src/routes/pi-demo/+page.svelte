@@ -38,8 +38,8 @@
     </div>
     <p class="text-gray-600 max-w-3xl">
       A Raspberry Pi 5 with a Camera Module 3 performs real on-device YOLOv4-Tiny inference.
-      New prediction metadata can travel to this local dashboard over Tailscale; below are
-      saved photographs from an earlier indoor test.
+      The camera captures real images, the AI identifies objects on the Pi, and its
+      detection metadata is sent to this dashboard over Tailscale.
     </p>
   </header>
 
@@ -56,7 +56,7 @@
     </div>
     {#if bridgeError}
       <p role="status" class="rounded-lg bg-rose-50 border border-rose-200 text-rose-800 p-4 text-sm">
-        The local detection-report endpoint is unavailable. The saved camera demonstration below is still viewable.
+        The local detection-report endpoint is unavailable. Reconnect the local demo server to view the saved detection report.
       </p>
     {:else if deviceReport}
       <div class="grid gap-3 md:grid-cols-3">
@@ -99,60 +99,13 @@
       <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-600">
         No Raspberry Pi reports have been saved by this local server yet.
         Capture and send a photo from the Pi to populate this panel.
-        The verified static demonstration is available below.
+        Once a real detection report is sent, it will appear in this panel.
       </div>
     {/if}
     <p class="text-xs text-gray-500">
       Prototype connection only: the latest report is saved in an ignored local folder on the
       Dell and can survive restarting the development server. This is not a deployed municipal monitoring service.
     </p>
-  </section>
-
-  <section class="rounded-xl border border-amber-300 bg-amber-50 p-5" aria-label="Important result limitations">
-    <h2 class="text-base font-bold text-amber-950">Earlier camera test: what it proves, and what it doesn't</h2>
-    <p class="mt-2 text-sm text-amber-950">
-      The model predicted <strong>“cup” at 31.1% confidence</strong> for an object
-      that was actually a plastic bottle. Its bounding box covered part of the bottle,
-      but the category was <strong>incorrect</strong> and the confidence was low.
-      This demonstrates that local image capture and AI inference work, <strong>not</strong>
-      reliable bottle classification or autonomous litter recognition.
-    </p>
-  </section>
-
-  <section class="grid md:grid-cols-2 gap-5" aria-label="Original and AI annotated photographs">
-    <figure class="rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden">
-      <div class="px-4 py-3 border-b border-gray-100">
-        <h2 class="font-semibold text-gray-900">1. Original camera photograph</h2>
-        <p class="text-sm text-gray-500">Captured by the Raspberry Pi 5 Camera Module 3</p>
-      </div>
-      <img
-        src="/pi-demo/original.jpg"
-        alt="Original indoor photograph of a partially cropped plastic bottle, captured by the Raspberry Pi Camera Module 3"
-        loading="lazy"
-        class="w-full object-contain bg-gray-100"
-      />
-      <figcaption class="p-4 text-xs text-gray-600">
-        Genuine indoor camera image. The bottle was staged for a controlled test;
-        it was not photographed on a city survey route.
-      </figcaption>
-    </figure>
-
-    <figure class="rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden">
-      <div class="px-4 py-3 border-b border-gray-100">
-        <h2 class="font-semibold text-gray-900">2. YOLOv4-Tiny inference output</h2>
-        <p class="text-sm text-gray-500">Processed locally on the Pi using OpenCV</p>
-      </div>
-      <img
-        src="/pi-demo/detected.jpg"
-        alt="AI annotated version of the photograph with a green bounding box and incorrect prediction: cup, 31 percent confidence"
-        loading="lazy"
-        class="w-full object-contain bg-gray-100"
-      />
-      <figcaption class="p-4 text-xs text-gray-600">
-        A real AI prediction, but a low-confidence misclassification:
-        <strong>cup, 31.1%</strong>. Not a confirmed bottle detection.
-      </figcaption>
-    </figure>
   </section>
 
   <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -194,7 +147,7 @@
     <div class="rounded-xl border border-gray-200 bg-white p-5">
       <h2 class="font-semibold text-gray-900">What still needs development</h2>
       <ul class="list-disc pl-5 text-sm text-gray-700 mt-3 space-y-2">
-        <li>Reliable classification of bottles, cans and discarded litter.</li>
+        <li>Improve reliability: earlier tests sometimes misclassified bottles, and detecting an object is not the same as confirming street litter.</li>
         <li>GPS location capture and validated municipal-vehicle deployment.</li>
         <li>Production-grade device-to-geolocated dashboard ingestion.</li>
         <li>Field testing for false positives, lighting and motion.</li>
@@ -205,7 +158,7 @@
   <p class="text-sm text-gray-600 rounded-lg bg-gray-100 p-4">
     <strong>Data integrity:</strong> No coordinates were recorded for this indoor test.
     The Cincinnati map, route observations and cleanup plans elsewhere in LitterMap use
-    explicitly simulated data. This page presents saved Pi camera photographs and can display locally received
-    detection metadata, but it is not a deployed geolocated litter-monitoring feed.
+    explicitly simulated data. This page shows a saved Pi detection report received by the
+    local demo server, not a deployed geolocated litter-monitoring feed.
   </p>
 </div>
