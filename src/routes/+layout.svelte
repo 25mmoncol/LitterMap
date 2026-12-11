@@ -26,7 +26,7 @@
   </header>
 
   <div class="bg-amber-400 text-amber-900 text-center text-sm font-semibold py-1.5 px-4 flex-shrink-0" role="alert">
-    ⚠ CINCINNATI MAP DATA SIMULATED — All mapped observations and survey routes are fictional. The separate Pi AI demo shows a real indoor camera test with no GPS observations.
+    📍 GPS-BASED MAPPING CONCEPT — Cincinnati locations and vehicle routes are simulated. The Raspberry Pi AI detection is real; recording live GPS coordinates is a planned next step.
   </div>
 
   <main class="flex-1 flex flex-col">
