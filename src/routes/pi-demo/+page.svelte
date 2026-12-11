@@ -108,6 +108,43 @@
     </p>
   </section>
 
+  <section class="space-y-4" aria-label="Real Raspberry Pi bottle detection photographs">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Real camera test: bottle detected</h2>
+      <p class="text-sm text-gray-600 mt-1">
+        The photographs below are from the Raspberry Pi camera, with YOLOv4-Tiny processing
+        the image on the Pi. In this indoor test it identified a bottle at 51.7% model confidence.
+        This is an object-recognition demonstration, not verified street litter or GPS data.
+      </p>
+    </div>
+    <div class="grid gap-5 md:grid-cols-2">
+      <figure class="rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100">
+          <h3 class="font-semibold text-gray-900">1. Original Raspberry Pi camera image</h3>
+          <p class="text-sm text-gray-500">Unannotated image captured on the Pi 5</p>
+        </div>
+        <img
+          src="/pi-demo/bottle-51-original.jpg"
+          alt="Original indoor photo captured by the Raspberry Pi Camera Module 3 during the bottle detection test"
+          loading="lazy"
+          class="w-full object-contain bg-gray-100"
+        />
+      </figure>
+      <figure class="rounded-xl border border-gray-200 shadow-sm bg-white overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100">
+          <h3 class="font-semibold text-gray-900">2. AI detection output</h3>
+          <p class="text-sm text-gray-500">YOLOv4-Tiny bounding box and model prediction</p>
+        </div>
+        <img
+          src="/pi-demo/bottle-51-detected.jpg"
+          alt="Same Raspberry Pi photograph annotated with YOLOv4-Tiny object detection"
+          loading="lazy"
+          class="w-full object-contain bg-gray-100"
+        />
+      </figure>
+    </div>
+  </section>
+
   <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
     <h2 class="text-lg font-bold text-gray-900 mb-4">How the prototype works</h2>
     <ol class="grid gap-3 md:grid-cols-4">
