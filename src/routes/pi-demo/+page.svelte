@@ -48,8 +48,8 @@
       <div>
         <h2 class="text-xl font-bold text-gray-900">Latest Raspberry Pi detection report</h2>
         <p class="text-sm text-gray-600">
-          This panel checks the local demo server for incoming AI metadata every four seconds.
-          It does not receive photographs or GPS coordinates.
+          This panel displays real Raspberry Pi AI detections and refreshes every four seconds.
+          GPS-based city mapping is demonstrated on the main dashboard with simulated locations.
         </p>
       </div>
       <span class="rounded-full bg-indigo-100 text-indigo-900 text-xs font-semibold px-3 py-1">Local demo feed</span>
@@ -92,9 +92,8 @@
         </ul>
       {/if}
       <p class="text-xs text-amber-900 rounded-md bg-amber-50 border border-amber-200 p-3">
-        Raw model predictions, not verified litter. A detected bottle or cup may be in use,
-        discarded, or incorrectly classified. No geographic observations or cleanup hotspots
-        are generated from this indoor test.
+        Real camera predictions, not yet verified street litter. The city hotspot demonstration
+        uses simulated GPS-style locations; automatic GPS capture is a future field-testing step.
       </p>
     {:else}
       <div class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-600">
